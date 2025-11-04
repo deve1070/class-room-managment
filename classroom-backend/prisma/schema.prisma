@@ -1,0 +1,64 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum RoomType{
+  LECTURER 
+  AUDITORIUM
+  LAB
+}
+
+enum Role{
+  ADMIN
+  STUDNET
+  TEACHER
+  LAB_TECHNICIAN
+}
+
+enum Frequented{
+  DAILY 
+  WEEKLY
+}
+
+modle User{
+  id        Int @id @default(autoincrement())
+  role      Role @default(STUDENT)
+  createdSchedules Schedule[]
+
+}
+model Classroom {
+  id          Int  @id @default(autoincrement())
+  name        String
+  size        Int 
+  capacity    Int
+  facilites   String[]
+  roomType    RoomType @default(LECTURER)
+  avaliable   boolean @default(True)
+  schedules   Schedule[]
+
+}
+
+model Schedule{
+  id            Int  @default(autoincremnt()) @id
+  createdBy     User  @relation(references:[id],fields:[createdById],onDelete:Cascade)
+  createdById   Int
+  date          DateTime
+  startingTime  DateTime
+  endTime       DateTime
+  frequented    Frequented @default(DAILY)
+  classroom     relation(references:[id] fields:[classroomId],onDelete:Cascade)
+  classroomId   Int
+
+}
